@@ -5,3 +5,6 @@ What is this?
 
 How did I do this?
 - idk fuck off man
+
+To-do:
+- deobf bedwars.lua :)
