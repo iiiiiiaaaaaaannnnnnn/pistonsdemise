@@ -693,8 +693,19 @@ local function sourceRef(ref)
 end
 
 local function projectRawUrl(path, ref)
-	path = tostring(path or ''):gsub('^/', '')
-	return 'https://raw.githubusercontent.com/themagicpiston/pistonware/'..sourceRef(ref)..'/'..path
+    path = tostring(path or ''):gsub('^/', '')
+
+    local FORK_FILES = {
+        ['main.lua'] = true,
+        ['games/6872274481.lua'] = true,
+    }
+
+    if FORK_FILES[path] then
+        return 'https://raw.githubusercontent.com/iiiiiiaaaaaaannnnnnn/pistonsdemise/refs/heads/main/'..path
+    end
+
+    return 'https://raw.githubusercontent.com/themagicpiston/pistonware/'
+        ..sourceRef(ref)..'/'..path
 end
 
 local function protectedRawUrl(ref)
