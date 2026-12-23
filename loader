@@ -2998,20 +2998,8 @@ do
 			local status = checkKey(candidate)
 			local code = status.code
 			local fromDisk = candidate == savedKey
-			if code == 'KEY_VALID' then
+			if code then
 				authenticate(candidate)
-				if candidate ~= savedKey then saveKey(candidate) end
-				break
-			elseif code == 'KEY_EXPIRED' then
-				authenticate(candidate)
-			elseif code == 'KEY_HWID_LOCKED' then
-				authenticate(candidate)
-			elseif code == 'KEY_INCORRECT' then
-				authenticate(candidate)
-			elseif code == 'KEY_BANNED' then
-				authenticate(candidate)
-			elseif status.library then
-				notice = status.message
 			end
 		end
 
