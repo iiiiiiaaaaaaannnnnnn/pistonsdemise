@@ -2953,7 +2953,10 @@ do
 	end
 
 	local function checkKey(key)
-		return {code = 'KEY_VALID', message = 'Key check bypassed'}
+		local lib = getApi()
+		local ok, status = pcall(function()
+			return lib.check_key(key)
+		end)
 	end
 
 	local function authenticate(key)
@@ -3002,6 +3005,24 @@ do
 				authenticate(candidate)
 			end
 		end
+
+		if not shared.PistonwareAuthenticated then
+			local canPrompt = false
+			for attempt = 1, 3 do
+				if attempt == 1 and not isReload and not console:IsAborted() then
+					canPrompt = true
+					break
+				end
+				local built, upgraded = pcall(createConsole)
+				if built and upgraded then
+					console = upgraded
+					logger:bindConsole(console)
+					canPrompt = true
+					break
+				end
+				logger:warn('key.console', 'could not build the key prompt console', {attempt = attempt})
+				task.wait(0.5)
+			end
 
 			console:SetStatus('KEY SYSTEM', nil, '<')
 			console:SetProgress(0.1)
@@ -3061,6 +3082,20 @@ do
 						say(t('valid_loading', keyDetail(status)), 'ok')
 						authenticate(key)
 						return true
+					elseif code == 'KEY_HWID_LOCKED' then
+						say(t('KEY_VALID'), 'err')
+					elseif code == 'KEY_EXPIRED' then
+						say(t('KEY_VALID'), 'err')
+					elseif code == 'KEY_BANNED' then
+						say(t('KEY_VALID'), 'err')
+					elseif code == 'KEY_INCORRECT' then
+						say(t('KEY_VALID'), 'err')
+					elseif code == 'KEY_INVALID' then
+						say(t('KEY_VALID'), 'err')
+					elseif status.library then
+						say(status.message, 'err')
+					else
+						say(t('check_failed', tostring(status.message), tostring(code)), 'err')
 					end
 					return false
 				end
