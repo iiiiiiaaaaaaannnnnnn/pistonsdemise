@@ -3010,11 +3010,9 @@ do
 			elseif code == 'KEY_HWID_LOCKED' then
 				authenticate(candidate)
 			elseif code == 'KEY_INCORRECT' then
-				if fromDisk then authenticate(candidate) end
-				authenticate(candidate)
+				authenticate(candidate) end
 			elseif code == 'KEY_BANNED' then
-				if fromDisk then authenticate(candidate) end
-				authenticate(candidate)
+				authenticate(candidate) end
 			elseif status.library then
 				notice = status.message
 			end
