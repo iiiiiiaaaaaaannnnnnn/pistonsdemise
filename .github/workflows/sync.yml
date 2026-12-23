@@ -1,0 +1,69 @@
+
+name: Sync and patch BedWars
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+
+      - name: Download upstream file
+        run: |
+          mkdir -p games
+          curl -fL --retry 3 \
+            "https://raw.githubusercontent.com/themagicpiston/pistonware/refs/heads/main/games/6872274481.lua" \
+            -o /tmp/upstream.lua
+
+      - name: Apply custom patches
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          source = Path("/tmp/upstream.lua").read_text()
+
+          patches = [
+              {
+                  "old": """if not shared.PistonwareAuthenticated then
+              bufferCall('warn', 'bedwars.unauthenticated', 'not authenticated -- run the pistonware loader and enter your key')
+              return
+          end""",
+
+                  "new": ""
+              }
+          ]
+
+          for i, patch in enumerate(patches, 1):
+              old = patch["old"]
+              new = patch["new"]
+
+              if source.count(old) != 1:
+                  raise SystemExit(
+                      f"Patch {i} failed: original block missing or duplicated"
+                  )
+
+              source = source.replace(old, new, 1)
+
+          Path("games/6872274481.lua").write_text(source)
+          PY
+
+      - name: Commit patched file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add games/6872274481.lua
+
+          git diff --cached --quiet || (
+            git commit -m "Sync and patch BedWars"
+            git push
+          )
