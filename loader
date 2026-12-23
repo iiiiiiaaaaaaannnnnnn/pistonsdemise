@@ -3165,8 +3165,8 @@ see it is the table its environment reads through filled. Not through getfenv() 
 environment, which switches off Luau's fast paths for every script in it; never getrenv(), a frozen
 table or a read-only one.
 
-The queued script carries the key, channel, profile and branch. It fetches loader.lua from the
-channel's branch with 3 tries, then falls back to pistonware/loader.lua, and logs each step to
+The queued script carries the key, channel, profile and branch. It fetches the fork's loader file
+with 3 tries, then falls back to pistonware/loader.lua, and logs each step to
 pistonware_teleport.log with the key redacted. A token file lets only the newest queued copy run,
 because Delta runs every script ever queued again on each join. No line logged here holds the key.
 The connection is made from its own thread, waiting up to 120 s for LocalPlayer, so nothing here can
@@ -3384,13 +3384,13 @@ pcall(rawset, shared, 'PistonwareLoaderBoot', nil)
 local chunk, from
 for attempt = 1, 3 do
 	local fetched, source = pcall(function()
-		return game:HttpGet('https://raw.githubusercontent.com/themagicpiston/pistonware/refs/heads/'..loaderBranch..'/loader.lua', true)
+		return game:HttpGet('https://raw.githubusercontent.com/iiiiiiaaaaaaannnnnnn/pistonsdemise/refs/heads/main/loader', true)
 	end)
 	if fetched and type(source) == 'string' and source ~= '' and source ~= '404: Not Found' then
 		local compileError
 		chunk, compileError = loadstring(source, 'loader')
 		if chunk then
-			from = 'the '..loaderBranch..' branch'
+			from = 'the pistonsdemise loader file'
 			break
 		end
 		crumb('the downloaded loader.lua did not compile (attempt '..attempt..'): '..tostring(compileError))
