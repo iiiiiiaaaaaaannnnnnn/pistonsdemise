@@ -1843,13 +1843,6 @@ if not shared.SlinkyIndependent then
 		payloadTableBefore = shared.bedwars
 		shared.PistonwareSessionRejected = nil
 
-		if type(shared.PistonwareKey) == 'string' and shared.PistonwareKey ~= '' then
-			local key = shared.PistonwareKey
-			script_key = key
-			pcall(function() getgenv().script_key = key end)
-			pcall(function() _G.script_key = key end)
-		end
-
 		local started = os.clock()
 		task.spawn(function()
 			local ok, result = xpcall(function()
