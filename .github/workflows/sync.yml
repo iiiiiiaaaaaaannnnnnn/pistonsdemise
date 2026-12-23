@@ -34,13 +34,36 @@ jobs:
           patches = [
               {
                   "old": """if not shared.PistonwareAuthenticated then
-              bufferCall('warn', 'bedwars.unauthenticated', 'not authenticated -- run the pistonware loader and enter your key')
-              return
-          end""",
+                         bufferCall('warn', 'bedwars.unauthenticated', 'not authenticated -- run the pistonware loader and enter your key')
+                         return
+                        end""",
+                  "new": ""
+              },
 
+              {
+                  "old": """local function republishKey()
+                         local key = shared.PistonwareKey
+                         if type(key) ~= 'string' or key == '' then return false end
+                         script_key = key
+                         pcall(function() getgenv().script_key = key end)
+                         pcall(function() _G.script_key = key end)
+                         return true
+                         end""",
+                  "new": ""
+              },
+
+              {
+                  "old": """if not republishKey() then
+                        local failure = bootFailure('bedwars.key', 'no validated key was available for the BedWars payload')
+                      	bufferCall('error', failure.stage, failure.error)
+                        pcall(function()
+                        slinky:notify('Pistonware', 'Your key was not available when combat modules tried to load. Re-run the pistonware loader to fix this.', 30, 'alert')
+                        end)
+                        return failure
+                        end""",
                   "new": ""
               }
-          ]
+          ],
 
           for i, patch in enumerate(patches, 1):
               old = patch["old"]
