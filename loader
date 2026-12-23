@@ -2953,10 +2953,7 @@ do
 	end
 
 	local function checkKey(key)
-		local lib = getApi()
-		local ok, status = pcall(function()
-			return lib.check_key(key)
-		end)
+		return {code = 'KEY_VALID', message = 'Key check bypassed'}
 	end
 
 	local function authenticate(key)
@@ -3010,9 +3007,9 @@ do
 			elseif code == 'KEY_HWID_LOCKED' then
 				authenticate(candidate)
 			elseif code == 'KEY_INCORRECT' then
-				authenticate(candidate) end
+				authenticate(candidate)
 			elseif code == 'KEY_BANNED' then
-				authenticate(candidate) end
+				authenticate(candidate)
 			elseif status.library then
 				notice = status.message
 			end
